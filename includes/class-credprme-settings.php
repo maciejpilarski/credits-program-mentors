@@ -170,13 +170,30 @@ class CREDPRME_Settings {
 
 		switch ( $key ) {
 			case 'api_token':
+				// Never rendered back into the page: a type="password" field still
+				// carries its value in the markup, where view-source, the browser
+				// cache and anything reading the DOM can all reach it. The field
+				// posts blank to mean "keep the stored token".
+				$mask = '' !== $value ? str_repeat( '•', 8 ) . substr( $value, -4 ) : '';
 				printf(
-					'<input type="password" autocomplete="off" spellcheck="false" id="%1$s" name="%2$s" value="%3$s" class="regular-text" />',
+					'<input type="password" autocomplete="off" spellcheck="false" id="%1$s" name="%2$s" value="" class="regular-text" placeholder="%3$s" />',
 					esc_attr( $id ),
 					esc_attr( $name ),
-					esc_attr( $value )
+					esc_attr( '' !== $mask ? $mask : 'pat…' )
 				);
-				echo '<p class="description">' . esc_html__( 'Stored in your database. Use a token scoped to read-only access.', 'credits-program-mentors' ) . '</p>';
+				echo '<p class="description">'
+					. esc_html__( 'Stored in your database and used server-side only. Leave blank to keep the current token.', 'credits-program-mentors' );
+				if ( '' !== $mask ) {
+					echo '<br /><em>' . esc_html(
+						sprintf(
+							/* translators: %s: masked token. */
+							__( 'Current: %s', 'credits-program-mentors' ),
+							$mask
+						)
+					) . '</em>';
+				}
+				echo '<br />' . esc_html__( 'Use a token scoped to read-only access.', 'credits-program-mentors' )
+					. '</p>';
 				break;
 
 			case 'cache_ttl':
@@ -221,7 +238,14 @@ class CREDPRME_Settings {
 		$defaults = self::defaults();
 		$clean    = array();
 
-		$clean['api_token'] = isset( $input['api_token'] ) ? trim( sanitize_text_field( wp_unslash( $input['api_token'] ) ) ) : '';
+		// The token field posts blank unless a new one was typed, so an empty
+		// submission keeps what is already stored rather than wiping it. The
+		// bullet check stops a pasted-back mask from being saved as the token.
+		$existing           = self::get();
+		$submitted_token    = isset( $input['api_token'] ) ? trim( sanitize_text_field( wp_unslash( $input['api_token'] ) ) ) : '';
+		$clean['api_token'] = ( '' !== $submitted_token && false === strpos( $submitted_token, '•' ) )
+			? $submitted_token
+			: ( isset( $existing['api_token'] ) ? $existing['api_token'] : '' );
 		$clean['base_id']   = isset( $input['base_id'] ) ? trim( sanitize_text_field( wp_unslash( $input['base_id'] ) ) ) : $defaults['base_id'];
 		$clean['table_id']  = isset( $input['table_id'] ) ? trim( sanitize_text_field( wp_unslash( $input['table_id'] ) ) ) : $defaults['table_id'];
 		$clean['view_id']   = isset( $input['view_id'] ) ? trim( sanitize_text_field( wp_unslash( $input['view_id'] ) ) ) : '';

@@ -4,7 +4,7 @@ Tags: mentors, airtable, directory, shortcode, block
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -158,6 +158,13 @@ Example: `[credits_program_mentors layout="grid" columns="3" map="yes"]`
 5. The optional country map highlighting mentor countries above the list.
 
 == Changelog ==
+
+= 1.5.1 =
+* Security: the Airtable Personal Access Token is no longer written back into the
+  settings page. It was rendered into the token field's value attribute, which put
+  the token in view-source and the browser cache even though the field was masked
+  on screen. The field now shows only the last four characters as a placeholder and
+  posts blank to mean "keep the current token".
 
 = 1.5.0 =
 * Country map reworked to match the Education Programs Map plugin: it is now a
