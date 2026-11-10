@@ -171,9 +171,9 @@ Example: `[credits_program_mentors layout="grid" columns="3" map="yes"]`
   screen says which one is read now, and how many mentors the site's list holds.
 * A checkbox removes the stored Airtable token.
 * The site's list holds a mentor's name, WordPress.org profile, country,
-  languages and whether they are sponsored, and nothing else, so the `fields`
-  attribute cannot show any other column of a mentor's record from it. It names
-  no sponsor company: a sponsored mentor shows the Sponsored chip alone.
+  languages, whether they are sponsored and the names of their sponsors, and
+  nothing else, so the `fields` attribute cannot show any other column of a
+  mentor's record from it.
 
 = 1.6.2 =
 * The name and the details are centered under the photo, so a whole card reads

@@ -85,7 +85,7 @@ class CREDPRME_Source {
 	/**
 	 * Turn the site's list into records with the field names the directory displays.
 	 *
-	 * @param array[] $rows Rows of `name`, `profile`, `country`, `languages` (string[]) and `sponsored`.
+	 * @param array[] $rows Rows of `name`, `profile`, `country`, `languages` (string[]), `sponsored` and `sponsors` (string[]).
 	 * @return array
 	 */
 	private static function from_site( array $rows ) {
@@ -113,7 +113,12 @@ class CREDPRME_Source {
 			if ( ! empty( $row['profile'] ) && is_scalar( $row['profile'] ) ) {
 				$fields['WordPress profile'] = (string) $row['profile'];
 			}
-			if ( ! empty( $row['sponsored'] ) ) {
+			$sponsors = ( isset( $row['sponsors'] ) && is_array( $row['sponsors'] ) ) ? implode( ', ', array_filter( array_map( 'strval', array_filter( $row['sponsors'], 'is_scalar' ) ), 'strlen' ) ) : '';
+
+			if ( '' !== $sponsors ) {
+				$fields[ CREDPRME_Shortcode::SPONSOR_FIELD ] = $sponsors;
+			}
+			if ( ! empty( $row['sponsored'] ) || '' !== $sponsors ) {
 				$fields[ self::SPONSORED_KEY ] = '1';
 			}
 
